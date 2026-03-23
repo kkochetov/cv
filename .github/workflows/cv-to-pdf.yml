@@ -16,14 +16,23 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y pandoc texlive-xetex texlive-fonts-recommended texlive-latex-extra
+          sudo apt-get install -y pandoc texlive-xetex texlive-fonts-recommended texlive-latex-extra fonts-dejavu
 
       - name: Convert Markdown to PDF
         run: |
           mkdir -p output
+          ls cv/*.md || (echo "No CV files found" && exit 1)
+
           for file in cv/*.md; do
             filename=$(basename "$file" .md)
-            pandoc "$file" -o "output/$filename.pdf"
+
+            pandoc "$file" -o "output/$filename.pdf" \
+              --pdf-engine=xelatex \
+              -V geometry:top=1.5cm,bottom=1.5cm,left=1.8cm,right=1.8cm \
+              -V fontsize=10.5pt \
+              -V linestretch=1.1 \
+              -V mainfont="DejaVu Sans" \
+              -V lang=en-US
           done
 
       - name: Upload PDFs as artifact
